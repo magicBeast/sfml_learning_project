@@ -7,3 +7,6 @@ out
 
 # ImGui settings
 imgui.ini
+
+# Fonts (project-specific, may have licensing restrictions)
+fonts/

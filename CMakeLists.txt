@@ -47,3 +47,6 @@ target_compile_features(main PRIVATE cxx_std_23)
 # Link SFML Graphics (includes Window and System) and ImGui-SFML
 # ImGui-SFML::ImGui-SFML automatically brings in the ImGui dependency
 target_link_libraries(main PRIVATE SFML::Graphics ImGui-SFML::ImGui-SFML)
+
+# Copy fonts directory to build output so fonts can be loaded at runtime
+file(COPY ${CMAKE_SOURCE_DIR}/fonts DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
