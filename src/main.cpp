@@ -1,5 +1,6 @@
 #include <SFML/Graphics.hpp>
 #include <string>
+#include <print>
 #include <imgui.h>              // Core ImGui functionality
 #include <imgui-SFML.h>         // SFML integration for ImGui
 
@@ -85,7 +86,7 @@ int main()
         ImGui::Text("Avg FPS (10s): %d", static_cast<int>(avgFps));
         if (ImGui::Button("Click me!"))
         {
-            // Button was clicked - could do something here
+            std::println("Button was clicked!\n");
         }
         ImGui::End();
 
