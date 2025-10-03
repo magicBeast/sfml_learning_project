@@ -1,5 +1,7 @@
 #include <SFML/Graphics.hpp>
 #include <string>
+#include <imgui.h>              // Core ImGui functionality
+#include <imgui-SFML.h>         // SFML integration for ImGui
 
 int main()
 {
@@ -7,6 +9,13 @@ int main()
     unsigned height = 1080;
     auto window = sf::RenderWindow(sf::VideoMode({width, height}), "CMake SFML Project");
     window.setFramerateLimit(60);
+
+    // Initialize ImGui-SFML
+    // This sets up ImGui to work with the SFML window and loads default fonts
+    if (!ImGui::SFML::Init(window))
+    {
+        return -1;
+    }
 
     sf::CircleShape fat_cat(7.0f);
     fat_cat.setOrigin(fat_cat.getGeometricCenter());
@@ -30,6 +39,10 @@ int main()
     int frameCount = 0;
     float avgFps = 0.0f;
 
+    // Clock for ImGui delta time
+    // ImGui needs to know elapsed time since last frame for animations and input
+    sf::Clock deltaClock;
+
     while (window.isOpen())
     {
         // Calculate FPS
@@ -50,18 +63,47 @@ int main()
 
         while (const std::optional event = window.pollEvent())
         {
+            // Let ImGui process the event first (for UI interactions)
+            // This allows ImGui to capture mouse clicks, keyboard input, etc.
+            ImGui::SFML::ProcessEvent(window, *event);
+
             if (event->is<sf::Event::Closed>())
             {
                 window.close();
             }
         }
+
+        // Update ImGui for this frame
+        // Pass the delta time so ImGui can handle animations and time-based behavior
+        ImGui::SFML::Update(window, deltaClock.restart());
+
+        // Example ImGui window
+        // Begin() creates a window, returns false if window is collapsed
+        ImGui::Begin("Hello, ImGui!");
+        ImGui::Text("This is a demo ImGui window");
+        ImGui::Text("FPS: %d", static_cast<int>(fps));
+        ImGui::Text("Avg FPS (10s): %d", static_cast<int>(avgFps));
+        if (ImGui::Button("Click me!"))
+        {
+            // Button was clicked - could do something here
+        }
+        ImGui::End();
+
         //Render
         window.clear();
 
-        //Drawing
+        //Drawing SFML objects
         window.draw(fat_cat);
         window.draw(fpsText);
 
+        // Render ImGui on top of everything
+        // This converts ImGui draw data into SFML draw calls
+        ImGui::SFML::Render(window);
+
         window.display();
     }
+
+    // Clean up ImGui resources before exiting
+    // This releases fonts, textures, and other ImGui-SFML resources
+    ImGui::SFML::Shutdown();
 }
